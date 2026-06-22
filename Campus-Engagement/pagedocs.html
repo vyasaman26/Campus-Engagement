@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page & API Documentation</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #1a1a2e; padding: 2rem; }
+    h1 { font-size: 1.8rem; margin-bottom: 0.5rem; }
+    .subtitle { color: #64748b; margin-bottom: 2rem; }
+    h2 { font-size: 1.3rem; margin: 2rem 0 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #e2e8f0; }
+    table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); margin-bottom: 1.5rem; }
+    th, td { text-align: left; padding: 0.75rem 1rem; font-size: 0.9rem; }
+    th { background: #1e293b; color: #fff; font-weight: 600; text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
+    tr:nth-child(even) { background: #f8fafc; }
+    tr:hover { background: #eef2ff; }
+    td:first-child { font-family: 'SF Mono', 'Courier New', monospace; font-size: 0.85rem; }
+    .badge { display: inline-block; padding: 0.15rem 0.5rem; border-radius: 999px; font-size: 0.7rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+    .badge-all { background: #dbeafe; color: #1e40af; }
+    .badge-student { background: #dcfce7; color: #166534; }
+    .badge-club { background: #dbeafe; color: #1e40af; }
+    .badge-faculty { background: #f3e8ff; color: #6b21a8; }
+    .badge-placement { background: #ffedd5; color: #9a3412; }
+    .badge-admin { background: #fee2e2; color: #991b1b; }
+    .badge-none { background: #f1f5f9; color: #475569; }
+    .badge-auth { background: #e0e7ff; color: #3730a3; }
+    .badge-get { background: #22c55e; color: #fff; }
+    .badge-post { background: #3b82f6; color: #fff; }
+    .badge-put { background: #f59e0b; color: #fff; }
+    .badge-patch { background: #8b5cf6; color: #fff; }
+    .badge-delete { background: #ef4444; color: #fff; }
+    .section-label { font-weight: 700; margin: 2.5rem 0 0.5rem; font-size: 1.1rem; }
+    .note { background: #fffbeb; border-left: 4px solid #f59e0b; padding: 0.75rem 1rem; border-radius: 6px; font-size: 0.85rem; color: #92400e; margin: 1rem 0; }
+    .col-method { width: 80px; }
+    .col-roles { min-width: 180px; }
+    .col-auth { width: 100px; }
+    .col-status { width: 80px; }
+    .status-live { color: #16a34a; font-weight: 600; }
+    .status-placeholder { color: #f59e0b; font-weight: 600; }
+    .status-planned { color: #64748b; }
+  </style>
+</head>
+<body>
+
+<h1>Campus Engagement &mdash; Page &amp; API Documentation</h1>
+<p class="subtitle">Complete reference of all frontend pages and backend API endpoints with role-based access control.</p>
+
+<!-- ============================================================ -->
+<!-- FRONTEND PAGES -->
+<!-- ============================================================ -->
+
+<h2>Frontend Pages</h2>
+
+<div class="section-label">1. Public Pages</div>
+<table>
+  <thead>
+    <tr>
+      <th>URL</th>
+      <th>Page</th>
+      <th>Auth Required</th>
+      <th>Accessible Roles</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>/login</td>
+      <td>Login</td>
+      <td><span class="badge badge-none">No</span></td>
+      <td><span class="badge badge-all">All (unauthenticated)</span></td>
+      <td><span class="status-live">Live</span></td>
+    </tr>
+    <tr>
+      <td>/register</td>
+      <td>Register</td>
+      <td><span class="badge badge-none">No</span></td>
+      <td><span class="badge badge-all">All (unauthenticated)</span></td>
+      <td><span class="status-live">Live</span></td>
+    </tr>
+    <tr>
+      <td>/* (catch-all)</td>
+      <td>404 Not Found</td>
+      <td><span class="badge badge-none">No</span></td>
+      <td><span class="badge badge-all">All</span></td>
+      <td><span class="status-live">Live</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="section-label">2. Protected Pages (any authenticated user)</div>
+<table>
+  <thead>
+    <tr>
+      <th>URL</th>
+      <th>Page</th>
+      <th>Auth Required</th>
+      <th>Behavior</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>/</td>
+      <td>Root redirect</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td>Redirects to /dashboard</td>
+      <td><span class="status-live">Live</span></td>
+    </tr>
+    <tr>
+      <td>/dashboard</td>
+      <td>Dashboard Redirect</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td>Redirects to /dashboard/{role}</td>
+      <td><span class="status-live">Live</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="section-label">3. Role-Specific Dashboards</div>
+<table>
+  <thead>
+    <tr>
+      <th>URL</th>
+      <th>Page</th>
+      <th>Auth Required</th>
+      <th>Accessible Roles</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>/dashboard/student</td>
+      <td>Student Dashboard</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-student">student</span></td>
+      <td><span class="status-live">Live</span></td>
+    </tr>
+    <tr>
+      <td>/dashboard/club</td>
+      <td>Club Dashboard</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-club">club</span></td>
+      <td><span class="status-live">Live</span></td>
+    </tr>
+    <tr>
+      <td>/dashboard/faculty</td>
+      <td>Faculty Dashboard</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-faculty">faculty</span></td>
+      <td><span class="status-live">Live</span></td>
+    </tr>
+    <tr>
+      <td>/dashboard/placement</td>
+      <td>Placement Dashboard</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-placement">placement</span></td>
+      <td><span class="status-live">Live</span></td>
+    </tr>
+    <tr>
+      <td>/dashboard/admin</td>
+      <td>Admin Dashboard</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-admin">admin</span></td>
+      <td><span class="status-live">Live</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="section-label">4. Navigation / Sidebar Pages (routed from sidebar, pages not yet implemented)</div>
+<table>
+  <thead>
+    <tr>
+      <th>URL</th>
+      <th>Page</th>
+      <th>Auth Required</th>
+      <th>Accessible Roles</th>
+      <th>Status</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>/events</td>
+      <td>Browse Approved Events</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-student">student</span></td>
+      <td><span class="status-placeholder">Placeholder</span></td>
+    </tr>
+    <tr>
+      <td>/events/create</td>
+      <td>Create Event</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-club">club</span></td>
+      <td><span class="status-placeholder">Placeholder</span></td>
+    </tr>
+    <tr>
+      <td>/my-events</td>
+      <td>My Events (club)</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-club">club</span></td>
+      <td><span class="status-placeholder">Placeholder</span></td>
+    </tr>
+    <tr>
+      <td>/events/pending</td>
+      <td>Review Pending Events</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-faculty">faculty</span></td>
+      <td><span class="status-placeholder">Placeholder</span></td>
+    </tr>
+    <tr>
+      <td>/my-registrations</td>
+      <td>My Registrations (student)</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-student">student</span></td>
+      <td><span class="status-placeholder">Placeholder</span></td>
+    </tr>
+    <tr>
+      <td>/placement/companies</td>
+      <td>Manage Companies</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-placement">placement</span></td>
+      <td><span class="status-planned">Planned</span></td>
+    </tr>
+    <tr>
+      <td>/placement/jobs</td>
+      <td>Manage Job Opportunities</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-placement">placement</span></td>
+      <td><span class="status-planned">Planned</span></td>
+    </tr>
+    <tr>
+      <td>/placement/applications</td>
+      <td>Manage Applications</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-placement">placement</span></td>
+      <td><span class="status-planned">Planned</span></td>
+    </tr>
+    <tr>
+      <td>/placement/stats</td>
+      <td>Placement Statistics</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-placement">placement</span></td>
+      <td><span class="status-planned">Planned</span></td>
+    </tr>
+    <tr>
+      <td>/admin/events</td>
+      <td>All Events (admin view)</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-admin">admin</span></td>
+      <td><span class="status-placeholder">Placeholder</span></td>
+    </tr>
+    <tr>
+      <td>/admin/placement/stats</td>
+      <td>Placement Stats (admin view)</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-admin">admin</span></td>
+      <td><span class="status-planned">Planned</span></td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>Status legend:</strong>
+  <span class="status-live">Live</span> &mdash; fully implemented &nbsp;|&nbsp;
+  <span class="status-placeholder">Placeholder</span> &mdash; route / sidebar exists, page is placeholder &nbsp;|&nbsp;
+  <span class="status-planned">Planned</span> &mdash; not yet implemented
+</div>
+
+<!-- ============================================================ -->
+<!-- BACKEND API ENDPOINTS -->
+<!-- ============================================================ -->
+
+<h2>Backend API Endpoints</h2>
+
+<div class="section-label">1. Authentication</div>
+<table>
+  <thead>
+    <tr>
+      <th class="col-method">Method</th>
+      <th>Endpoint</th>
+      <th>Auth</th>
+      <th class="col-roles">Allowed Roles</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td>/api/user/signup</td>
+      <td><span class="badge badge-none">No</span></td>
+      <td><span class="badge badge-all">All</span></td>
+      <td>Create a new user account</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td>/api/user/signin</td>
+      <td><span class="badge badge-none">No</span></td>
+      <td><span class="badge badge-all">All</span></td>
+      <td>Login, receive JWT cookie</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td>/api/user/logout</td>
+      <td><span class="badge badge-none">No</span></td>
+      <td><span class="badge badge-all">All</span></td>
+      <td>Clear JWT cookie, logout</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td>/api/user/me</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-all">All authenticated</span></td>
+      <td>Get current user profile</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="section-label">2. Events &mdash; Club / Admin</div>
+<table>
+  <thead>
+    <tr>
+      <th class="col-method">Method</th>
+      <th>Endpoint</th>
+      <th>Auth</th>
+      <th class="col-roles">Allowed Roles</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td>/api/events</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-club">club</span> <span class="badge badge-admin">admin</span></td>
+      <td>Create a new event (status: pending)</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td>/api/events/my-events</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-club">club</span> <span class="badge badge-admin">admin</span></td>
+      <td>List events created by the current club</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-put">PUT</span></td>
+      <td>/api/events/:id</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-club">club</span> <span class="badge badge-admin">admin</span></td>
+      <td>Update own pending event</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-delete">DEL</span></td>
+      <td>/api/events/:id</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-club">club</span> <span class="badge badge-admin">admin</span></td>
+      <td>Delete own pending event</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="section-label">3. Events &mdash; Faculty</div>
+<table>
+  <thead>
+    <tr>
+      <th class="col-method">Method</th>
+      <th>Endpoint</th>
+      <th>Auth</th>
+      <th class="col-roles">Allowed Roles</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td>/api/events/pending</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-faculty">faculty</span></td>
+      <td>View all events pending review</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-patch">PATCH</span></td>
+      <td>/api/events/:id/approve</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-faculty">faculty</span></td>
+      <td>Approve a pending event</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-patch">PATCH</span></td>
+      <td>/api/events/:id/reject</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-faculty">faculty</span></td>
+      <td>Reject event with remarks (body: { remarks })</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="section-label">4. Events &mdash; Student</div>
+<table>
+  <thead>
+    <tr>
+      <th class="col-method">Method</th>
+      <th>Endpoint</th>
+      <th>Auth</th>
+      <th class="col-roles">Allowed Roles</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td>/api/events</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-student">student</span></td>
+      <td>List approved events (query: ?category=&amp;date=&amp;search=)</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td>/api/events/:id</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-student">student</span></td>
+      <td>View single event details</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-post">POST</span></td>
+      <td>/api/events/:id/register</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-student">student</span></td>
+      <td>Register for an approved event</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-delete">DEL</span></td>
+      <td>/api/events/:id/register</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-student">student</span></td>
+      <td>Cancel event registration</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td>/api/events/my-registrations</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-student">student</span></td>
+      <td>View my registered events</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="section-label">5. Events &mdash; Admin</div>
+<table>
+  <thead>
+    <tr>
+      <th class="col-method">Method</th>
+      <th>Endpoint</th>
+      <th>Auth</th>
+      <th class="col-roles">Allowed Roles</th>
+      <th>Description</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td>/api/admin/events</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-admin">admin</span></td>
+      <td>View all events (paginated, filterable by status/category)</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-get">GET</span></td>
+      <td>/api/admin/events/stats</td>
+      <td><span class="badge badge-auth">Yes</span></td>
+      <td><span class="badge badge-admin">admin</span></td>
+      <td>Aggregate event statistics</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>Response format:</strong>
+  Success: <code>{ success: true, message: "...", data: ... }</code> &nbsp;|&nbsp;
+  Error: <code>{ success: false, message: "..." }</code>
+</div>
+
+<!-- ============================================================ -->
+<!-- ROLE SUMMARY -->
+<!-- ============================================================ -->
+
+<h2>Role Access Summary</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Role</th>
+      <th>Dashboard</th>
+      <th>Events (view)</th>
+      <th>Events (create)</th>
+      <th>Events (review)</th>
+      <th>Placement</th>
+      <th>Admin</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="badge badge-student">student</span></td>
+      <td>&check;</td>
+      <td>Approved only</td>
+      <td>&mdash;</td>
+      <td>&mdash;</td>
+      <td>&mdash;</td>
+      <td>&mdash;</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-club">club</span></td>
+      <td>&check;</td>
+      <td>Own events</td>
+      <td>&check;</td>
+      <td>&mdash;</td>
+      <td>&mdash;</td>
+      <td>&mdash;</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-faculty">faculty</span></td>
+      <td>&check;</td>
+      <td>Pending only</td>
+      <td>&mdash;</td>
+      <td>&check;</td>
+      <td>&mdash;</td>
+      <td>&mdash;</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-placement">placement</span></td>
+      <td>&check;</td>
+      <td>&mdash;</td>
+      <td>&mdash;</td>
+      <td>&mdash;</td>
+      <td>&check;</td>
+      <td>&mdash;</td>
+    </tr>
+    <tr>
+      <td><span class="badge badge-admin">admin</span></td>
+      <td>&check;</td>
+      <td>All events</td>
+      <td>&check;</td>
+      <td>&mdash;</td>
+      <td>View stats</td>
+      <td>&check;</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<!-- MODELS -->
+<!-- ============================================================ -->
+
+<h2>Database Models</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Model</th>
+      <th>Collection</th>
+      <th>Key Fields</th>
+      <th>Indexes</th>
+      <th>Relationships</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>User</td>
+      <td>users</td>
+      <td>email, name, password, role</td>
+      <td>email (unique)</td>
+      <td>&mdash;</td>
+    </tr>
+    <tr>
+      <td>Event</td>
+      <td>events</td>
+      <td>title, description, venue, date, time, maxParticipants, organizerClub, bannerImage, category, status, facultyReviewer, facultyRemarks, registrationCount</td>
+      <td>&mdash;</td>
+      <td>organizerClub &rarr; User, facultyReviewer &rarr; User</td>
+    </tr>
+    <tr>
+      <td>EventRegistration</td>
+      <td>eventregistrations</td>
+      <td>student, event, registeredAt, status</td>
+      <td>{ student, event } (unique compound)</td>
+      <td>student &rarr; User, event &rarr; Event</td>
+    </tr>
+  </tbody>
+</table>
+
+<!-- ============================================================ -->
+<!-- QUICK REFERENCE -->
+<!-- ============================================================ -->
+
+<h2>Quick Reference</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Endpoint / Page</th>
+      <th>Method</th>
+      <th>Roles</th>
+      <th>Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>/login</td>
+      <td>GET (page)</td>
+      <td>All (public)</td>
+      <td>Sign in</td>
+    </tr>
+    <tr>
+      <td>/register</td>
+      <td>GET (page)</td>
+      <td>All (public)</td>
+      <td>Create account</td>
+    </tr>
+    <tr>
+      <td>/dashboard</td>
+      <td>GET (page)</td>
+      <td>Any authenticated</td>
+      <td>Role-specific dashboard</td>
+    </tr>
+    <tr>
+      <td>/api/user/signin</td>
+      <td>POST</td>
+      <td>All (public)</td>
+      <td>Login</td>
+    </tr>
+    <tr>
+      <td>/api/user/signup</td>
+      <td>POST</td>
+      <td>All (public)</td>
+      <td>Register</td>
+    </tr>
+    <tr>
+      <td>/api/user/me</td>
+      <td>GET</td>
+      <td>All authenticated</td>
+      <td>Get profile</td>
+    </tr>
+    <tr>
+      <td>/api/events</td>
+      <td>POST</td>
+      <td>club, admin</td>
+      <td>Create event</td>
+    </tr>
+    <tr>
+      <td>/api/events</td>
+      <td>GET</td>
+      <td>student</td>
+      <td>List approved events</td>
+    </tr>
+    <tr>
+      <td>/api/events/:id/register</td>
+      <td>POST</td>
+      <td>student</td>
+      <td>Register for event</td>
+    </tr>
+    <tr>
+      <td>/api/events/:id/approve</td>
+      <td>PATCH</td>
+      <td>faculty</td>
+      <td>Approve event</td>
+    </tr>
+    <tr>
+      <td>/api/events/:id/reject</td>
+      <td>PATCH</td>
+      <td>faculty</td>
+      <td>Reject event</td>
+    </tr>
+    <tr>
+      <td>/api/admin/events/stats</td>
+      <td>GET</td>
+      <td>admin</td>
+      <td>Event statistics</td>
+    </tr>
+  </tbody>
+</table>
+
+</body>
+</html>

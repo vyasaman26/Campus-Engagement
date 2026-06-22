@@ -1,64 +1,84 @@
 import express from "express";
 import { protect } from "../middleware/authMiddleware.js";
 import { authorizeRoles } from "../middleware/roleMiddleware.js";
+import { validateObjectId } from "../middleware/validation.js";
 import {
   createEvent,
-  approveEvent,
-  getApprovedEvents,
-  eventRegistration,
-  getPendingEvents,
-  getMyEvents,
-  getParticipants,
-  cancelEventRegistration,
   updateEvent,
   deleteEvent,
+  getMyEvents,
+  getPendingEvents,
+  approveEvent,
+  rejectEvent,
+  getApprovedEvents,
+  getEventDetails,
+  registerForEvent,
+  cancelRegistration,
+  getMyRegistrations,
 } from "../controllers/eventController.js";
 
 const router = express.Router();
 
-router.post("/create", protect, authorizeRoles("club", "admin"), createEvent);
-
-router.patch("/approve/:id", protect, authorizeRoles("faculty"), approveEvent);
-
-router.get("/approvedEvents", protect, getApprovedEvents);
-
-router.patch(
-  "/registerEvents/:id",
-  protect,
-  authorizeRoles("student"),
-  eventRegistration,
-);
-
-router.get(
-  "/pending-events",
-  protect,
-  authorizeRoles("faculty"),
-  getPendingEvents,
-);
-
 router.get("/my-events", protect, authorizeRoles("club", "admin"), getMyEvents);
-
 router.get(
-  "/participants/:id",
-  protect,
-  authorizeRoles("club", "admin", "faculty"),
-  getParticipants,
-);
-
-router.patch(
-  "/cancel-registration/:id",
+  "/my-registrations",
   protect,
   authorizeRoles("student"),
-  cancelEventRegistration,
+  getMyRegistrations,
 );
+router.get("/pending", protect, authorizeRoles("faculty"), getPendingEvents);
 
-router.patch(
-  "/update-event/:id",
+router.post("/", protect, authorizeRoles("club", "admin"), createEvent);
+router.get("/", protect, authorizeRoles("student"), getApprovedEvents);
+
+router.get(
+  "/:id",
+  protect,
+  authorizeRoles("student"),
+  validateObjectId(),
+  getEventDetails,
+);
+router.put(
+  "/:id",
   protect,
   authorizeRoles("club", "admin"),
+  validateObjectId(),
   updateEvent,
 );
-
-router.delete("/:id", protect, authorizeRoles("club", "admin"), deleteEvent);
+router.delete(
+  "/:id",
+  protect,
+  authorizeRoles("club", "admin"),
+  validateObjectId(),
+  deleteEvent,
+);
+router.patch(
+  "/:id/approve",
+  protect,
+  authorizeRoles("faculty"),
+  validateObjectId(),
+  approveEvent,
+);
+router.patch(
+  "/:id/reject",
+  protect,
+  authorizeRoles("faculty"),
+  validateObjectId(),
+  rejectEvent,
+);
+router.post(
+  "/:id/register",
+  protect,
+  authorizeRoles("student"),
+  validateObjectId(),
+  registerForEvent,
+);
+router.delete(
+  "/:id/register",
+  protect,
+  authorizeRoles("student"),
+  validateObjectId(),
+  cancelRegistration,
+);
 
 export default router;

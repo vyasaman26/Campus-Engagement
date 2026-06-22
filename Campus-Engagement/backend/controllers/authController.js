@@ -1,6 +1,8 @@
 import User from "../models/user.js";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
+import { createAuditLog } from "../services/auditService.js";
+import { sendWelcomeEmail } from "../services/emailTriggerService.js";
 
 const registerUser = async (req, res) => {
   try {
@@ -20,6 +22,18 @@ const registerUser = async (req, res) => {
       password: hashedPassword,
       role,
     });
+
+    await createAuditLog({
+      user: user._id,
+      action: "register",
+      entityType: "User",
+      entityId: user._id,
+      metadata: { email: user.email, role: user.role },
+      req,
+    });
+
+    sendWelcomeEmail(user);
+
     res.status(201).json({ message: "user created successfully", user });
   } catch (error) {
     console.log(error);
@@ -51,6 +65,15 @@ const loginUser = async (req, res) => {
       { expiresIn: 60 * 60 },
     );
 
+    await createAuditLog({
+      user: user._id,
+      action: "login",
+      entityType: "User",
+      entityId: user._id,
+      metadata: { email: user.email },
+      req,
+    });
+
     res
       .status(200)
       .cookie("token", token, {
@@ -66,8 +89,18 @@ const loginUser = async (req, res) => {
   }
 };
 
-const logoutUser = (req, res) => {
+const logoutUser = async (req, res) => {
   try {
+    if (req.user?.id) {
+      await createAuditLog({
+        user: req.user.id,
+        action: "logout",
+        entityType: "User",
+        entityId: req.user.id,
+        req,
+      });
+    }
+
     res
       .status(200)
       .clearCookie("token", {

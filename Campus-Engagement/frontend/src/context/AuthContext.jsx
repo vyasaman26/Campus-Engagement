@@ -1,33 +1,53 @@
-import axios from "axios";
-import React from "react";
-import { useEffect } from "react";
-import { useState } from "react";
-import { createContext } from "react";
+import { createContext, useContext, useState, useEffect, useCallback } from "react";
+import api from "../api/axios";
+import toast from "react-hot-toast";
 
-export const AuthContext = createContext();
+const AuthContext = createContext(null);
+
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error("useAuth must be used within AuthProvider");
+  }
+  return context;
+};
+
 const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
-  const checkAuth = async () => {
+
+  const checkAuth = useCallback(async () => {
     try {
-      const response = await axios.get("http://localhost:8000/api/user/me", {
-        withCredentials: true,
-      });
-      console.log(response.data);
-
+      const response = await api.get("/user/me");
       setUser(response.data);
-    } catch (error) {
-     
-
+    } catch {
       setUser(null);
+    } finally {
+      setLoading(false);
     }
-  };
-  useEffect(() => {
-    checkAuth();
   }, []);
 
+  useEffect(() => {
+    checkAuth();
+  }, [checkAuth]);
+
+  const login = async (email, password) => {
+    await api.post("/user/signin", { email, password });
+    await checkAuth();
+    toast.success("Login successful");
+  };
+
+  const logout = async () => {
+    try {
+      await api.post("/user/logout");
+    } finally {
+      setUser(null);
+      toast.success("Logged out");
+    }
+  };
+
   return (
-    <AuthContext.Provider value={{ user, setUser, checkAuth ,loading}}>
+    <AuthContext.Provider value={{ user, loading, login, logout, checkAuth }}>
       {children}
     </AuthContext.Provider>
   );
